@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id" x-data="storeSystem()" :class="darkMode ? 'dark' : ''">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenn Store | The Ultimate Premium Marketplace</title>
+    
+    <!-- Resources -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: { primary: '#0069ff', darkBg: '#020617', darkCard: '#0f172a' },
+                    animation: { 
+                        'marquee': 'marquee 30s linear infinite',
+                        'ping-slow': 'ping 3s cubic-bezier(0, 0, 0.2, 1) infinite'
+                    },
+                    keyframes: { marquee: { '0%': { transform: 'translateX(0%)' }, '100%': { transform: 'translateX(-100%)' } } }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.3s; scroll-behavior: smooth; }
+        .nav-blur { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .text-gradient { background: linear-gradient(135deg, #0069ff 0%, #00d4ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .premium-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 28px; }
+        .premium-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0, 105, 255, 0.15); border-color: #0069ff; }
+        .cursor-blink { display: inline-block; width: 3px; background-color: #0069ff; animation: blink 0.8s infinite; height: 1em; margin-left: 5px; vertical-align: middle; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #0069ff; border-radius: 10px; }
+        .screenshot-container { position: relative; width: 100%; height: 0; padding-bottom: 56.25%; overflow: hidden; border-radius: 20px; }
+        .screenshot-container img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-darkBg dark:text-slate-100 overflow-x-hidden">
+
+    <!-- 1. RUNNING PROMO -->
+    <div class="bg-primary text-white py-2 overflow-hidden whitespace-nowrap z-[120] relative border-b border-white/10">
+        <div class="flex animate-marquee">
+            <span class="mx-10 font-bold text-[10px] uppercase tracking-[3px]">🔥 PROMO TERBATAS: NETFLIX UHD HANYA 35RB!</span>
+            <span class="mx-10 font-bold text-[10px] uppercase tracking-[3px]">💎 TERPERCAYA DENGAN 10.000+ TESTIMONI</span>
+            <span class="mx-10 font-bold text-[10px] uppercase tracking-[3px]">⚡ PROSES INSTAN 5-10 MENIT SETELAH PEMBAYARAN</span>
+            <span class="mx-10 font-bold text-[10px] uppercase tracking-[3px]">✨ CANVA PRO UNDANGAN HANYA 5RB SEUMUR HIDUP!</span>
+        </div>
+    </div>
+
+    <!-- 2. NAVBAR (DigitalOcean Style) -->
+    <nav class="sticky top-0 w-full z-[100] nav-blur border-b border-gray-100 dark:border-slate-800 py-4 px-6 bg-white/80 dark:bg-darkBg/80 transition-all">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-10">
+                <a @click="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-2xl font-black tracking-tighter text-primary cursor-pointer uppercase">ZENNSTORE</a>
+                <div class="hidden lg:flex gap-8 text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+                    <a href="#" class="hover:text-primary transition">Beranda</a>
+                    <a href="#product-section" class="hover:text-primary transition">Produk</a>
+                    <a href="#testimonials" class="hover:text-primary transition">Testimoni</a>
+                    <a href="#faq-section" class="hover:text-primary transition">FAQ</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button @click="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-yellow-400 transition-all">
+                    <svg x-show="!darkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    <svg x-show="darkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </button>
+                <template x-if="isLoggedIn">
+                    <button @click="showDashboard = true" class="hidden md:flex bg-primary/10 text-primary px-4 py-2 rounded-xl text-[10px] font-bold border border-primary/20 items-center gap-2">ADMIN PANEL</button>
+                </template>
+                <a href="https://wa.me/628123456789" class="bg-primary text-white px-6 py-2.5 rounded-xl text-[11px] font-extrabold shadow-lg shadow-primary/20 transition uppercase tracking-widest">Chat CS</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 3. HERO SECTION (Zenn Store Sentences) -->
+    <header class="relative pt-20 pb-20 px-6 overflow-hidden">
+        <div class="max-w-5xl mx-auto text-center relative z-10" x-data="heroTyping()">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/5 text-primary text-[10px] font-black uppercase tracking-[3px] mb-10 border border-primary/10">Official Authorized Marketplace</div>
+            <div class="typewriter-container flex items-center justify-center">
+                <h1 class="text-3xl md:text-6xl font-black leading-[1.2] mb-8">
+                    <span class="text-gradient" x-text="displayText"></span><span class="cursor-blink"></span>
+                </h1>
+            </div>
+            <!-- SEARCH BAR -->
+            <div class="max-w-xl mx-auto relative mt-8 animate__animated animate__fadeInUp">
+                <input type="text" x-model="searchQuery" placeholder="Cari aplikasi premium favoritmu..." 
+                       class="w-full bg-white dark:bg-darkCard border border-slate-200 dark:border-slate-800 px-8 py-5 rounded-3xl shadow-2xl focus:outline-none focus:ring-4 focus:ring-primary/20 text-lg transition-all text-center">
+            </div>
+        </div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/5 dark:bg-primary/10 rounded-full blur-[100px] -z-10"></div>
+    </header>
+
+    <!-- 4. STATS COUNTER -->
+    <section class="max-w-7xl mx-auto px-6 py-12">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="bg-white dark:bg-darkCard p-6 rounded-3xl border border-slate-100 dark:border-slate-800 text-center" data-aos="fade-up">
+                <p class="text-3xl font-black text-primary mb-1">10k+</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Orders Success</p>
+            </div>
+            <div class="bg-white dark:bg-darkCard p-6 rounded-3xl border border-slate-100 dark:border-slate-800 text-center" data-aos="fade-up" data-aos-delay="100">
+                <p class="text-3xl font-black text-primary mb-1">5k+</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Active Clients</p>
+            </div>
+            <div class="bg-white dark:bg-darkCard p-6 rounded-3xl border border-slate-100 dark:border-slate-800 text-center" data-aos="fade-up" data-aos-delay="200">
+                <p class="text-3xl font-black text-primary mb-1">24/7</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Support Active</p>
+            </div>
+            <div class="bg-white dark:bg-darkCard p-6 rounded-3xl border border-slate-100 dark:border-slate-800 text-center" data-aos="fade-up" data-aos-delay="300">
+                <p class="text-3xl font-black text-primary mb-1">100%</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Trusted Seller</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. CATEGORIES -->
+    <section class="max-w-7xl mx-auto px-6 mb-16 flex flex-wrap justify-center gap-3" id="product-section">
+        <template x-for="cat in categories">
+            <button @click="activeCategory = cat" 
+                    :class="activeCategory === cat ? 'bg-primary text-white shadow-xl shadow-primary/20' : 'bg-white dark:bg-darkCard text-slate-500 border border-slate-200 dark:border-slate-800'"
+                    class="px-6 py-2.5 rounded-2xl text-[10px] font-bold transition-all uppercase tracking-widest" x-text="cat">
+            </button>
+        </template>
+    </section>
+
+    <!-- 6. PRODUCT GRID -->
+    <section class="max-w-7xl mx-auto px-6 pb-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <template x-for="product in filteredProducts" :key="product.id">
+            <div class="premium-card p-8 bg-white dark:bg-darkCard border border-slate-100 dark:border-slate-800 flex flex-col h-full relative" data-aos="fade-up">
+                <template x-if="product.badge">
+                    <div class="absolute -top-3 -right-2 bg-yellow-400 text-slate-900 text-[9px] font-black px-3 py-1.5 rounded-lg shadow-lg uppercase tracking-tighter" x-text="product.badge"></div>
+                </template>
+                <div class="w-14 h-14 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 mb-6 flex items-center justify-center overflow-hidden">
+                    <img :src="product.logo || 'https://via.placeholder.com/150'" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-grow">
+                    <span class="text-[9px] font-extrabold text-primary uppercase tracking-[2px] mb-2 block" x-text="product.category"></span>
+                    <h3 class="text-xl font-bold mb-3" x-text="product.name"></h3>
+                    <p class="text-slate-500 dark:text-slate-400 text-xs leading-relaxed mb-8" x-text="product.desc"></p>
+                </div>
+                <div class="pt-6 border-t border-slate-50 dark:border-slate-800 flex justify-between items-center">
+                    <span class="font-extrabold text-lg italic">Rp<span x-text="Number(product.price).toLocaleString('id-ID')"></span></span>
+                    <button @click="openPackageModal(product)" class="bg-primary text-white px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition">Checkout</button>
+                </div>
+            </div>
+        </template>
+    </section>
+
+    <!-- 7. PAYMENT METHODS -->
+    <section class="max-w-7xl mx-auto px-6 py-20 bg-white dark:bg-darkCard/50 rounded-[50px] mb-24 text-center border border-slate-100 dark:border-slate-800">
+        <p class="text-[10px] font-black uppercase tracking-[5px] text-slate-400 mb-10">Metode Pembayaran Tersedia</p>
+        <div class="flex flex-wrap justify-center items-center gap-8 md:gap-16 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-500 px-10">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/Bank_Central_Asia.svg" class="h-6 md:h-8" alt="BCA">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/a/ad/Bank_Mandiri_logo_2016.svg" class="h-6 md:h-8" alt="Mandiri">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/72/Logo_dana_blue.svg" class="h-6 md:h-8" alt="DANA">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Logo_ovo_purple.svg" class="h-6 md:h-8" alt="OVO">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/a/a2/Logo_QRIS.svg" class="h-8 md:h-12" alt="QRIS">
+        </div>
+    </section>
+
+    <!-- 8. FAQ -->
+    <section id="faq-section" class="max-w-3xl mx-auto px-6 py-24 border-t border-slate-200 dark:border-slate-800">
+        <h2 class="text-center text-3xl font-black mb-12 uppercase tracking-tighter">Support & FAQ</h2>
+        <div class="space-y-4" x-data="{ active: null }">
+            <template x-for="(faq, index) in faqs" :key="index">
+                <div class="bg-white dark:bg-darkCard rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden shadow-sm transition-all">
+                    <button @click="active = (active === index ? null : index)" class="w-full px-6 py-4 flex justify-between items-center font-bold text-sm text-left">
+                        <span x-text="faq.q"></span>
+                        <span x-text="active === index ? '−' : '+'" class="text-primary text-xl"></span>
+                    </button>
+                    <div x-show="active === index" class="px-6 pb-4 text-xs text-slate-500 dark:text-slate-400 leading-relaxed" x-text="faq.a" x-collapse></div>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <!-- 9. TESTIMONIALS (FORMAT LAMA: HASIL JUALAN) -->
+    <section id="testimonials" class="bg-slate-100 dark:bg-slate-950/50 py-32 px-6">
+        <div class="max-w-7xl mx-auto text-center">
+            <h2 class="text-4xl font-black mb-4 tracking-tighter uppercase">Bukti Transaksi & Hasil Jualan</h2>
+            <p class="text-slate-500 font-bold uppercase text-[10px] tracking-[4px] mb-16">Bukti nyata keberhasilan transaksi di Zenn Store</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <template x-for="testi in testimonials" :key="testi.id">
+                    <div class="bg-white dark:bg-darkCard p-5 rounded-[35px] border border-slate-100 dark:border-slate-800 shadow-sm" data-aos="zoom-in">
+                        <div class="screenshot-container mb-6 border border-slate-100 dark:border-slate-800">
+                            <img :src="testi.buktiImg || 'https://via.placeholder.com/400x300?text=Bukti+Transaksi'" alt="Bukti Jualan">
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[10px] font-black text-primary uppercase" x-text="testi.pembeli"></span>
+                            <div class="text-yellow-400 text-xs">★★★★★</div>
+                        </div>
+                        <p class="text-slate-500 dark:text-slate-400 text-[11px] italic leading-relaxed text-left" x-text="'&quot;' + testi.text + '&quot;'"></p>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. FOOTER (DigitalOcean Style) -->
+    <footer class="bg-slate-900 dark:bg-black text-white pt-24 pb-12 px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-5 gap-12 mb-16 text-sm">
+            <div class="col-span-1 md:col-span-2">
+                <div class="text-3xl font-black mb-6 text-primary tracking-tighter uppercase">ZENNSTORE</div>
+                <p class="text-slate-400 leading-relaxed max-w-sm">Best choice for premium digital subscription. High performance server and dedicated support team since 2026 .</p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-8 text-[11px] uppercase tracking-[3px] text-primary italic">Layanan</h4>
+                <ul class="space-y-4 text-slate-400 text-xs uppercase font-bold">
+                    <li><a href="#" class="hover:text-white transition">Refund Policy</a></li>
+                    <li><a href="#" class="hover:text-white transition">Terms Service</a></li>
+                    <li><a href="#" class="hover:text-white transition">Sitemap</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-8 text-[11px] uppercase tracking-[3px] text-primary italic">Socials</h4>
+                <div class="grid grid-cols-2 gap-3">
+                    <a href="https://whatsapp.com/channel/..." target="_blank" class="flex items-center gap-2 p-2 bg-white/5 rounded-xl hover:bg-green-500/20 transition group border border-white/5">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3670/3670051.png" class="w-5 h-5">
+                        <span class="text-[9px] font-bold group-hover:text-white uppercase tracking-tighter">Whatsapp</span>
+                    </a>
+                    <a href="https://discord.gg/..." target="_blank" class="flex items-center gap-2 p-2 bg-white/5 rounded-xl hover:bg-indigo-500/20 transition group border border-white/5">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3670/3670157.png" class="w-5 h-5">
+                        <span class="text-[9px] font-bold group-hover:text-white uppercase tracking-tighter">Discord</span>
+                    </a>
+                    <a href="https://tiktok.com/@..." target="_blank" class="flex items-center gap-2 p-2 bg-white/5 rounded-xl hover:bg-pink-500/20 transition group border border-white/5">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png" class="w-5 h-5">
+                        <span class="text-[9px] font-bold group-hover:text-white uppercase tracking-tighter">Tiktok</span>
+                    </a>
+                    <a href="https://youtube.com/@..." target="_blank" class="flex items-center gap-2 p-2 bg-white/5 rounded-xl hover:bg-red-500/20 transition group border border-white/5">
+                        <img src="https://cdn-icons-png.flaticon.com/512/3670/3670147.png" class="w-5 h-5">
+                        <span class="text-[9px] font-bold group-hover:text-white uppercase tracking-tighter">Youtube</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto pt-12 border-t border-white/5 flex justify-between items-center text-[10px] text-slate-500 tracking-widest uppercase">
+            <p>© 2026 Zenn Store Digital. All Rights Reserved.</p>
+            <button @click="showLogin = true" class="hover:text-white font-bold">Admin Portal</button>
+        </div>
+    </footer>
+
+    <!-- FLOATING WA BUTTON -->
+    <a href="https://wa.me/628123456789" class="fixed bottom-6 right-6 z-[150] group">
+        <div class="absolute inset-0 bg-green-500 rounded-full animate-ping-slow opacity-25"></div>
+        <div class="relative bg-green-500 text-white p-4 rounded-full shadow-2xl transition hover:scale-100 flex items-center gap-3">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 25 25"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 whitespace-nowrap text-xs font-bold tracking-widest uppercase">Chat Admin</span>
+            <div class="absolute -top-1 -right-1 bg-red-500 w-3 h-3 rounded-full border-2 border-white"></div>
+        </div>
+    </a>
+
+    <!-- PACKAGE SELECTION MODAL -->
+    <div x-show="showPackageModal" x-cloak class="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-sm p-6">
+        <div class="bg-white dark:bg-darkCard p-10 rounded-[40px] w-full max-w-sm shadow-2xl animate__animated animate__zoomIn border border-white/10">
+            <h2 class="text-2xl font-black mb-4 text-center tracking-tighter uppercase" x-text="selectedProduct?.name"></h2>
+            <div class="space-y-3">
+                <template x-for="pack in packages">
+                    <button @click="buyWA(selectedProduct.name, pack)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4 rounded-2xl flex justify-between items-center hover:border-primary transition group">
+                        <span class="font-bold text-xs" x-text="pack"></span>
+                        <span class="text-primary text-[10px] font-bold uppercase tracking-widest">Select &rarr;</span>
+                    </button>
+                </template>
+                <button @click="showPackageModal = false" class="w-full text-[10px] text-slate-400 font-bold uppercase py-4">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL LOGIN -->
+    <div x-show="showLogin" x-cloak class="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-black/95">
+        <div class="bg-white dark:bg-darkCard p-12 rounded-[40px] w-full max-w-sm shadow-2xl animate__animated animate__zoomIn">
+            <h2 class="text-2xl font-black mb-8 text-center uppercase tracking-tighter">Authenticate</h2>
+            <div class="space-y-4 text-slate-900">
+                <input type="text" x-model="loginData.user" class="w-full bg-slate-100 border p-4 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Username">
+                <input type="password" x-model="loginData.pass" class="w-full bg-slate-100 border p-4 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Password">
+                <button @click="login()" class="w-full bg-primary text-white py-4 rounded-2xl font-black uppercase tracking-widest shadow-lg mt-4">MASUK</button>
+                <button @click="showLogin = false" class="w-full text-center text-[10px] text-slate-400 font-bold uppercase mt-4">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div x-show="showDashboard" x-cloak class="fixed inset-0 z-[200] overflow-y-auto flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl">
+        <div class="w-full max-w-6xl bg-white dark:bg-darkCard rounded-[48px] overflow-hidden flex flex-col md:flex-row min-h-[85vh] relative border border-white/5">
+            <div class="md:w-1/4 bg-slate-50 dark:bg-slate-900 p-12 border-r border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-primary font-black text-2xl mb-16 tracking-tighter uppercase italic">ZenPanel</h3>
+                    <nav class="space-y-6">
+                        <button @click="adminTab = 'product'" :class="adminTab == 'product' ? 'text-primary' : 'text-slate-400'" class="block font-bold text-xs uppercase tracking-widest transition">Katalog Produk</button>
+                        <button @click="adminTab = 'testi'" :class="adminTab == 'testi' ? 'text-primary' : 'text-slate-400'" class="block font-bold text-xs uppercase tracking-widest transition">Testimoni (Lama)</button>
+                    </nav>
+                </div>
+                <button @click="logout()" class="text-red-500 font-bold text-xs uppercase tracking-widest">Logout</button>
+            </div>
+
+            <div class="flex-grow p-12 overflow-y-auto max-h-[85vh]">
+                <div class="flex justify-between items-center mb-12">
+                    <h2 class="text-3xl font-black uppercase tracking-widest" x-text="adminTab == 'product' ? 'Manage Katalog' : 'Manage Bukti Jualan'"></h2>
+                    <button @click="showDashboard = false" class="text-slate-300 text-4xl hover:text-slate-900 dark:hover:text-white">&times;</button>
+                </div>
+
+                <!-- Katalog Form -->
+                <div x-show="adminTab == 'product'" class="animate__animated animate__fadeIn">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 text-slate-900">
+                        <div class="space-y-6">
+                            <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Upload Logo Produk</label>
+                            <input type="file" @change="handleFileUpload($event, 'logo')" class="w-full bg-slate-50 dark:bg-slate-800 dark:text-white p-4 border-2 border-dashed dark:border-slate-700 rounded-2xl text-xs">
+                            <input type="text" x-model="newProduct.name" class="w-full bg-slate-50 border p-4 rounded-2xl" placeholder="Nama Produk">
+                            <div class="grid grid-cols-2 gap-4">
+                                <select x-model="newProduct.category" class="w-full bg-slate-50 border p-4 rounded-2xl">
+                                    <template x-for="cat in categories.filter(c => c !== 'SEMUA')">
+                                        <option :value="cat" x-text="cat"></option>
+                                    </template>
+                                </select>
+                                <input type="number" x-model="newProduct.price" class="w-full bg-slate-50 border p-4 rounded-2xl" placeholder="Harga">
+                            </div>
+                            <input type="text" x-model="newProduct.badge" class="w-full bg-slate-50 border p-4 rounded-2xl" placeholder="Badge (BEST SELLER, dll)">
+                            <textarea x-model="newProduct.desc" class="w-full bg-slate-50 border p-4 rounded-2xl h-24" placeholder="Deskripsi"></textarea>
+                            <button @click="addProduct()" class="w-full bg-primary text-white py-5 rounded-2xl font-black uppercase tracking-widest shadow-xl">PUBLISH PRODUK</button>
+                        </div>
+                        <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                            <template x-for="p in products" :key="p.id">
+                                <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-between border dark:border-slate-700">
+                                    <div class="flex items-center gap-4">
+                                        <img :src="p.logo" class="w-10 h-10 rounded-lg object-cover">
+                                        <p class="font-bold text-sm dark:text-white" x-text="p.name"></p>
+                                    </div>
+                                    <button @click="deleteProduct(p.id)" class="text-red-500 font-bold">✕</button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimoni Form -->
+                <div x-show="adminTab == 'testi'" class="animate__animated animate__fadeIn">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 text-slate-900">
+                        <div class="space-y-6">
+                            <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Upload Bukti Screenshot</label>
+                            <input type="file" @change="handleFileUpload($event, 'testi')" class="w-full bg-slate-50 dark:bg-slate-800 dark:text-white p-4 border-2 border-dashed dark:border-slate-700 rounded-2xl text-xs">
+                            <input type="text" x-model="newTesti.pembeli" class="w-full bg-slate-50 border p-4 rounded-2xl" placeholder="Nama Pembeli">
+                            <textarea x-model="newTesti.text" class="w-full bg-slate-50 border p-4 rounded-2xl h-24" placeholder="Komentar Singkat"></textarea>
+                            <button @click="addTesti()" class="w-full bg-primary text-white py-5 rounded-2xl font-black uppercase tracking-widest shadow-xl">POST TESTIMONI</button>
+                        </div>
+                        <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                            <template x-for="t in testimonials" :key="t.id">
+                                <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-between border dark:border-slate-700">
+                                    <div class="flex items-center gap-4">
+                                        <img :src="t.buktiImg" class="w-10 h-10 rounded-lg object-cover">
+                                        <p class="font-bold text-sm dark:text-white" x-text="t.pembeli"></p>
+                                    </div>
+                                    <button @click="deleteTesti(t.id)" class="text-red-500 font-bold">✕</button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        function heroTyping() {
+            return {
+                fullTexts: [
+                    "Selamat Datang Di Zenn Store",
+                    "Kamu Ingin Beli App Premium Murah Dan Terlaris?",
+                    "Anda Memilih Tempat Yang Sangat Tepat",
+                    "Di Zenn Store Anda Bisa Membeli Premium Aplikasi Apapun Mulai Dari 5.000 Ribuan Saja Loh",
+                    "Tunggu Apa Lagi?",
+                    "Checkout Sekarang"
+                ],
+                displayText: '', currentIndex: 0, charIndex: 0, isDeleting: false, typingSpeed: 70,
+                init() { this.type(); },
+                type() {
+                    let currentFullText = this.fullTexts[this.currentIndex];
+                    if (this.isDeleting) {
+                        this.displayText = currentFullText.substring(0, this.charIndex - 1);
+                        this.charIndex--;
+                        this.typingSpeed = 40;
+                    } else {
+                        this.displayText = currentFullText.substring(0, this.charIndex + 1);
+                        this.charIndex++;
+                        this.typingSpeed = 80;
+                    }
+
+                    if (!this.isDeleting && this.charIndex === currentFullText.length) {
+                        this.typingSpeed = 2500;
+                        this.isDeleting = true;
+                    } else if (this.isDeleting && this.charIndex === 0) {
+                        this.isDeleting = false;
+                        this.currentIndex = (this.currentIndex + 1) % this.fullTexts.length;
+                        this.typingSpeed = 500;
+                    }
+                    setTimeout(() => this.type(), this.typingSpeed);
+                }
+            }
+        }
+
+        function storeSystem() {
+            return {
+                darkMode: localStorage.getItem('theme') === 'dark',
+                isLoggedIn: localStorage.getItem('isLoggedIn') === 'true',
+                showLogin: false, showDashboard: false, showPackageModal: false,
+                adminTab: 'product', searchQuery: '', activeCategory: 'SEMUA',
+                loginData: { user: '', pass: '' }, adminAuth: { user: 'admin', pass: 'admin123' },
+                categories: ['SEMUA', 'STREAMING', 'ALIGHT MOTION', 'CAPCUT', 'CANVA', 'WINK', 'SPOTIFY', 'YOUTUBE', 'VIDEO', 'CHATGPT+'],
+                products: JSON.parse(localStorage.getItem('db_products')) || [],
+                testimonials: JSON.parse(localStorage.getItem('db_testi')) || [],
+                faqs: [
+                    { q: 'Apakah akun ini legal dan aman?', a: 'Ya, semua akun kami diproses melalui sistem pembayaran resmi dan legal. Kami menjamin durasi penuh sesuai paket.' },
+                    { q: 'Berapa lama proses pengerjaannya?', a: 'Rata-rata 5-10 menit setelah konfirmasi pembayaran dilakukan oleh admin.' },
+                    { q: 'Bagaimana sistem garansinya?', a: 'Jika akun bermasalah (screen limit/onhold), kami memberikan garansi ganti unit atau reset secara gratis.' }
+                ],
+                packages: ['PAKET 1 BULAN', 'PAKET 3 BULAN', 'PAKET 6 BULAN', 'PAKET 1 TAHUN'],
+                selectedProduct: null,
+                newProduct: { name: '', logo: '', category: 'STREAMING', price: '', desc: '', badge: '' },
+                newTesti: { pembeli: '', buktiImg: '', text: '' },
+
+                init() {
+                    this.startSalesNotif();
+                },
+                toggleDarkMode() {
+                    this.darkMode = !this.darkMode;
+                    localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
+                },
+                openPackageModal(p) {
+                    this.selectedProduct = p;
+                    this.showPackageModal = true;
+                },
+                buyWA(productName, duration) {
+                    const phone = "628123456789"; 
+                    const msg = encodeURIComponent(`Halo Admin Zenn Store, saya ingin memesan paket:\n\n*Product:* ${productName}\n*Durasi:* ${duration}\n\nMohon info detail pembayarannya.`);
+                    window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+                },
+                startSalesNotif() {
+                    setInterval(() => {
+                        const names = ['Andi', 'Siska', 'Budi', 'Rizky', 'Putri', 'Anton', 'Rina', 'Dewi', 'Joko'];
+                        const apps = ['Netflix UHD', 'Spotify Premium', 'Canva Pro', 'Youtube Premium'];
+                        const rName = names[Math.floor(Math.random() * names.length)];
+                        const rApp = apps[Math.floor(Math.random() * apps.length)];
+                        const old = document.getElementById('sales-notif');
+                        if(old) old.remove();
+                        const n = document.createElement('div');
+                        n.id = 'sales-notif';
+                        n.className = 'fixed bottom-6 left-6 z-[150] bg-white dark:bg-darkCard p-4 rounded-2xl shadow-2xl border border-primary/20 flex items-center gap-4 animate__animated animate__fadeInUp';
+                        n.innerHTML = `<div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-xs">${rName[0]}</div>
+                            <div><p class="text-[9px] text-slate-500 uppercase font-black tracking-widest">New Order!</p>
+                            <p class="text-xs font-bold">${rName} baru saja membeli ${rApp} ✅</p></div>`;
+                        document.body.appendChild(n);
+                        setTimeout(() => n.remove(), 5000);
+                    }, 18000);
+                },
+                login() {
+                    if(this.loginData.user === this.adminAuth.user && this.loginData.pass === this.adminAuth.pass) {
+                        this.isLoggedIn = true; localStorage.setItem('isLoggedIn', 'true');
+                        this.showLogin = false; this.showDashboard = true;
+                    } else alert('Credentials Salah!');
+                },
+                logout() { this.isLoggedIn = false; localStorage.removeItem('isLoggedIn'); this.showDashboard = false; },
+                handleFileUpload(e, t) {
+                    const f = e.target.files[0];
+                    if(f) {
+                        const r = new FileReader();
+                        r.onload = (ev) => { 
+                            if(t === 'logo') this.newProduct.logo = ev.target.result; 
+                            if(t === 'testi') this.newTesti.buktiImg = ev.target.result;
+                        };
+                        r.readAsDataURL(f);
+                    }
+                },
+                addProduct() {
+                    if(!this.newProduct.name || !this.newProduct.price) return alert('Data Belum Lengkap!');
+                    this.products.unshift({ id: Date.now(), ...this.newProduct });
+                    localStorage.setItem('db_products', JSON.stringify(this.products));
+                    this.newProduct = { name: '', logo: '', category: 'STREAMING', price: '', desc: '', badge: '' };
+                    alert('Produk Berhasil Di-publish!');
+                },
+                addTesti() {
+                    if(!this.newTesti.pembeli || !this.newTesti.buktiImg) return alert('Data Belum Lengkap! Wajib upload bukti.');
+                    this.testimonials.unshift({ id: Date.now(), ...this.newTesti });
+                    localStorage.setItem('db_testi', JSON.stringify(this.testimonials));
+                    this.newTesti = { pembeli: '', buktiImg: '', text: '' };
+                    alert('Testimoni Berhasil Di-publish!');
+                },
+                deleteProduct(id) {
+                    if(confirm('Hapus Item?')) {
+                        this.products = this.products.filter(p => p.id !== id);
+                        localStorage.setItem('db_products', JSON.stringify(this.products));
+                    }
+                },
+                deleteTesti(id) {
+                    if(confirm('Hapus Testi?')) {
+                        this.testimonials = this.testimonials.filter(t => t.id !== id);
+                        localStorage.setItem('db_testi', JSON.stringify(this.testimonials));
+                    }
+                },
+                get filteredProducts() {
+                    return this.products.filter(p => (this.activeCategory === 'SEMUA' || p.category === this.activeCategory) && p.name.toLowerCase().includes(this.searchQuery.toLowerCase()));
+                }
+            }
+        }
+        AOS.init({ duration: 1000, once: true });
+    </script>
+</body>
+</html>
